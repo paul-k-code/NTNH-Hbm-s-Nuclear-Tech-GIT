@@ -112,7 +112,12 @@ public abstract class NEIGenericRecipeHandler extends TemplateRecipeHandler impl
 		}
 
 		@Override public List<PositionedStack> getIngredients() { return getCycledIngredients(cycleticks / 20, Arrays.asList(this.input)); }
-		@Override public PositionedStack getResult() { return null; }
+		// Only expose a single result when the recipe genuinely has exactly one output slot (item or fluid).
+		// Multi-output recipes have no single "the result" to report through this single-slot API, so they
+		// stay null and still need their pattern filled manually. This is what external tools that read the
+		// standard NEI recipe contract (e.g. encoding an AE2 Pattern Terminal from a selected recipe) use to
+		// find the output - previously always null here, so those tools produced empty patterns.
+		@Override public PositionedStack getResult() { return this.output.length == 1 ? this.output[0] : null; }
 
 		@Override
 		public List<PositionedStack> getOtherStacks() {
